@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Compass Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+  </div>
+
+  <div class="dashboard-wrapper">
+    <header class="dashboard-header">
+      <nav class="nav-links">
+        <a href="index.html">🏠 Dashboard</a>
+        <a href="chatbot.html"> Chatbot</a>
+      </nav>
+      <h1>🎓 Campus Compass Dashboard</h1>
+      <p id="greeting"></p>
+    </header>
+
+    <section class="dashboard-cards">
+      <!-- Next Exam Card -->
+      <div class="card exam-card">
+        <h2>📘 Upcoming Exam</h2>
+        <p id="exam-name">Engineering Thermodynamics - Midsem</p>
+        <p><strong>Date:</strong> <span id="exam-date">November 15, 2025</span></p>
+        <p><strong>Time:</strong> <span id="exam-time">10:00 AM</span></p>
+        <button id="countdown-btn">⏱ Show Countdown</button>
+        <p id="countdown"></p>
+      </div>
+
+      <!-- Events Card -->
+      <div class="card event-card">
+        <h2>📅 Upcoming Events</h2>
+        <ul id="events-list">
+          <li>Robotics Workshop - Nov 12, 2025</li>
+          <li>Petrofiesta Tech Fest - Nov 28–30, 2025</li>
+          <li>Hostel Cultural Night - Dec 10, 2025</li>
+        </ul>
+      </div>
+
+      <!-- Quick Access -->
+      <div class="card quick-card">
+        <h2>⚡ Quick Actions</h2>
+        <button id="open-chatbot">💬 Open Chatbot</button>
+        <button id="notes-btn">📝 Notes</button>
+        <button id="attendance-btn">📊 Attendance</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
