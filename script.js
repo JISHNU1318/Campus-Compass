@@ -1,154 +1,362 @@
-// script.js — Campus Compass Offline Chatbot with Voice-to-Text
-import { knowledgeBase } from "./data.js";
+/* =========================================================
+   🌙 CAMPUS COMPASS DARK THEME — Unified Dashboard + Chatbot
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&display=swap');
 
-const prompt = document.querySelector("#prompt");
-const chatContainer = document.querySelector(".chat-container");
-const submitBtn = document.querySelector("#submit");
-const micBtn = document.querySelector("#mic");
-
-// helper: add message to chat container
-function createChatBox(html, classes){
-  const div = document.createElement("div");
-  div.innerHTML = html;
-  div.className = classes;
-  return div;
+/* 🌈 Base Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'League Spartan', sans-serif;
 }
 
-// startup welcome
-function addWelcome(){
-  const html = `
-    <img src="ai.png" alt="AI" class="chat-avatar left" />
-    <div class="ai-chat-area">Hi! I'm Campus Compass. Ask me about admissions, library rules, hostels, exams, placements, or campus facilities. Try: "library timing" or "M.Tech eligibility".</div>
-  `;
-  chatContainer.appendChild(createChatBox(html, "ai-chat-box"));
-  chatContainer.scrollTop = chatContainer.scrollHeight;
+body {
+  width: 100%;
+  height: 100vh;
+  background: radial-gradient(circle at top left, #0b0b1a, #1a1040, #090920);
+  color: #e5e5ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
 }
-addWelcome();
 
-/* -----------------------
-   Keyword Matching Search (improved)
-------------------------*/
-function findBestMatch(query){
-  query = query.toLowerCase();
-  // simple normalization
-  const tokens = query.split(/\W+/).filter(Boolean);
-  let best = null;
-  let bestScore = 0;
+/* 🫧 Animated Background Blobs */
+.bg-blobs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+  filter: blur(120px);
+  opacity: 0.3;
+}
 
-  for (const item of knowledgeBase){
-    // score keywords found
-    let score = 0;
-    for (const kw of item.keywords){
-      // if keyword is multi-word, check full phrase
-      if (kw.includes(" ")){
-        if (query.includes(kw)) score += 2;
-      } else {
-        if (tokens.includes(kw.toLowerCase())) score += 1;
-      }
-    }
-    // small fuzzy: check if topic words appear
-    const topicTokens = (item.topic || "").split(/[_-]/);
-    for (const t of topicTokens){
-      if (tokens.includes(t)) score += 0.5;
-    }
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  animation: blobMove 12s infinite alternate ease-in-out;
+}
 
-    if (score > bestScore){
-      bestScore = score;
-      best = item;
-    }
+.blob1 {
+  width: 400px;
+  height: 400px;
+  background: #6a5cff;
+  top: -100px;
+  left: -80px;
+}
+.blob2 {
+  width: 350px;
+  height: 350px;
+  background: #ff6f91;
+  bottom: -100px;
+  right: 60px;
+  animation-delay: 2s;
+}
+.blob3 {
+  width: 300px;
+  height: 300px;
+  background: #20e3b2;
+  top: 45%;
+  left: 60%;
+  animation-delay: 4s;
+}
+
+@keyframes blobMove {
+  0% {
+    transform: translate(0, 0) scale(1);
   }
-
-  // require at least some matches
-  if (bestScore >= 1) return best;
-  return null;
+  100% {
+    transform: translate(50px, -30px) scale(1.2);
+  }
 }
 
-/* -----------------------
-   Chat UI & Responses
-------------------------*/
-function handlechatResponse(message){
-  if (!message || !message.trim()) return;
-  // user bubble
-  const userHtml = `
-    <img src="user.png" alt="User" class="chat-avatar right" />
-    <div class="user-chat-area">${escapeHtml(message)}</div>
-  `;
-  chatContainer.appendChild(createChatBox(userHtml, "user-chat-box"));
-  chatContainer.scrollTop = chatContainer.scrollHeight;
-  prompt.value = "";
-
-  // loading bubble (replace later)
-  const loadingHtml = `
-    <img src="ai.png" alt="AI" class="chat-avatar left" />
-    <div class="ai-chat-area"><img src="loading.gif" alt="loading" width="40" /></div>
-  `;
-  const loadingBox = createChatBox(loadingHtml, "ai-chat-box");
-  chatContainer.appendChild(loadingBox);
-  chatContainer.scrollTop = chatContainer.scrollHeight;
-
-  // simulate thinking then replace
-  setTimeout(() => {
-    const result = findBestMatch(message);
-    const reply = result ? result.answer : "Sorry — I couldn't find exact info. Try asking 'library fine' or 'B.Tech fees' or 'M.Tech eligibility'.";
-    loadingBox.querySelector(".ai-chat-area").innerHTML = reply;
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-  }, 500);
+/* 🎓 Common Containers */
+.chat-wrapper,
+.dashboard-wrapper {
+  width: 85%;
+  max-width: 950px;
+  height: 90vh;
+  background: rgba(20, 15, 45, 0.85);
+  border-radius: 25px;
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 25px rgba(80, 70, 255, 0.15),
+    inset 0 0 30px rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-function generateResponse(message){ handlechatResponse(message); }
-
-// small helper to avoid injection
-function escapeHtml(str){
-  return String(str).replace(/[&<>"']/g, (s) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+/* 🧠 Headers */
+.chat-header,
+.dashboard-header {
+  background: linear-gradient(90deg, #1b1464, #3d2b9b, #5b3dcf);
+  color: #f0eefe;
+  padding: 18px 24px;
+  text-align: center;
+  font-size: 1.5rem;
+  letter-spacing: 0.5px;
+  position: relative;
+  font-weight: 700;
+  box-shadow: 0 0 15px rgba(120, 100, 255, 0.4);
 }
 
-/* -----------------------
-   Events
-------------------------*/
-prompt.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") handlechatResponse(prompt.value);
-});
-
-submitBtn.addEventListener("click", () => handlechatResponse(prompt.value));
-
-/* -----------------------
-   Voice-to-Text (browser)
-------------------------*/
-if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window){
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const recognition = new SpeechRecognition();
-
-  recognition.continuous = false;
-  recognition.lang = "en-IN";
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  micBtn.addEventListener("click", () => {
-    if (micBtn.classList.contains("active")) {
-      recognition.stop();
-      micBtn.classList.remove("active");
-    } else {
-      recognition.start();
-      micBtn.classList.add("active");
-    }
-  });
-
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    prompt.value = transcript;
-    handlechatResponse(transcript);
-    micBtn.classList.remove("active");
-  };
-
-  recognition.onerror = (e) => {
-    console.error("Voice recognition error:", e.error);
-    micBtn.classList.remove("active");
-  };
-
-  recognition.onend = () => micBtn.classList.remove("active");
-} else {
-  console.warn("Speech Recognition not supported in this browser.");
-  if (micBtn) micBtn.style.display = "none";
+.nav-links {
+  position: absolute;
+  left: 20px;
+  top: 18px;
 }
 
-console.log("📘 Campus Compass Chatbot Loaded Successfully!");
+.nav-links a {
+  color: #d0caff;
+  text-decoration: none;
+  margin-right: 15px;
+  font-size: 0.95rem;
+  transition: 0.3s;
+}
+.nav-links a:hover {
+  color: #ffffff;
+  text-shadow: 0 0 10px #a38bff;
+}
+
+.back-btn {
+  position: absolute;
+  right: 20px;
+  top: 14px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+/* 💬 Chat Section */
+.chat-container {
+  flex: 1;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.15);
+  scroll-behavior: smooth;
+}
+
+.chat-container::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(#7a6cff, #c9a8ff);
+  border-radius: 10px;
+}
+
+/* ✉️ Chat Messages */
+.user-chat-box,
+.ai-chat-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.4s ease forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-chat-box {
+  justify-content: flex-end;
+}
+.ai-chat-box {
+  justify-content: flex-start;
+}
+
+.user-chat-area,
+.ai-chat-area {
+  padding: 15px 20px;
+  max-width: 70%;
+  line-height: 1.4;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.user-chat-area {
+  background: linear-gradient(145deg, #4a3cff, #8a7fff);
+  color: #fff;
+  border-radius: 20px 20px 0 20px;
+}
+.ai-chat-area {
+  background: rgba(40, 35, 85, 0.85);
+  border: 1px solid rgba(180, 160, 255, 0.15);
+  color: #e2e2ff;
+  border-radius: 20px 20px 20px 0;
+}
+
+/* 👤 Avatars */
+.chat-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(100, 100, 255, 0.2);
+}
+
+/* 💭 Prompt Area */
+.prompt-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  background: rgba(10, 10, 25, 0.7);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 10px;
+}
+
+.prompt-area input {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 50px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 16px;
+  color: #e0e0ff;
+  outline: none;
+  transition: 0.3s;
+}
+.prompt-area input:focus {
+  border-color: #8a7fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* 🚀 Buttons */
+.prompt-area button {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-size: 22px;
+  transition: 0.3s;
+}
+
+#submit {
+  background: linear-gradient(145deg, #6a5cff, #a58cff);
+  box-shadow: 0 0 15px rgba(130, 110, 255, 0.4);
+}
+#submit:hover {
+  transform: scale(1.1);
+  background: linear-gradient(145deg, #7a6cff, #bfa0ff);
+}
+
+#mic {
+  background: linear-gradient(145deg, #ff5f6d, #ffc371);
+  box-shadow: 0 0 15px rgba(255, 130, 0, 0.5);
+}
+#mic:hover {
+  transform: scale(1.1);
+  background: linear-gradient(145deg, #ff7e5f, #feb47b);
+}
+#mic.active {
+  background: linear-gradient(145deg, #ff2d55, #ff6b81);
+  box-shadow: 0 0 30px rgba(255, 90, 90, 0.9);
+  animation: micPulse 1s infinite alternate;
+}
+
+@keyframes micPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 20px rgba(255, 90, 90, 0.7);
+  }
+  100% {
+    transform: scale(1.1);
+    box-shadow: 0 0 35px rgba(255, 90, 90, 1);
+  }
+}
+
+/* 🧾 Dashboard Cards */
+.dashboard-cards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px;
+  padding: 25px;
+}
+
+.card {
+  background: rgba(30, 25, 70, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 20px;
+  color: #e8e6ff;
+  box-shadow: 0 0 20px rgba(60, 60, 255, 0.1);
+  transition: 0.3s;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px rgba(100, 80, 255, 0.3);
+}
+.card h2 {
+  color: #c9b7ff;
+  margin-bottom: 10px;
+}
+.card p,
+.card ul {
+  color: #dcd9ff;
+  font-size: 0.95rem;
+}
+.card ul {
+  list-style: none;
+  margin-top: 5px;
+}
+.card li {
+  margin-bottom: 5px;
+}
+
+/* Quick Action Buttons */
+.card button {
+  background: linear-gradient(145deg, #4a3cff, #8a7fff);
+  border: none;
+  padding: 10px 15px;
+  border-radius: 30px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: 0.3s;
+}
+.card button:hover {
+  background: linear-gradient(145deg, #6a5cff, #b79aff);
+  transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .chat-wrapper,
+  .dashboard-wrapper {
+    width: 95%;
+    height: 95vh;
+  }
+  .user-chat-area,
+  .ai-chat-area {
+    max-width: 80%;
+  }
+  .nav-links {
+    display: none;
+  }
+}
